@@ -8,7 +8,7 @@
 const LLM_PROXY_URL = '';
 const LLM_MODEL = 'gemini-3.6-flash';
 const OA_MAX = 5000;           // tek analizde çekilecek azami kayıt
-const BIBLIOLAB_SURUM = '2.1'; // yöntem metnine yazılır; imza.js ile aynı tutulur
+const BIBLIOLAB_SURUM = '2.2'; // yöntem metnine yazılır; imza.js ile aynı tutulur
 
 /* ================= küçük yardımcılar ================= */
 const $ = id => document.getElementById(id);

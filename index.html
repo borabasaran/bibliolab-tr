@@ -638,8 +638,10 @@ function ilerle(n,toplam){
   $('progI').style.width=y+'%'; $('progBar').setAttribute('aria-valuenow',y);
   $('progTxt').textContent=`${sayi(n)} / ${sayi(toplam)} kayıt alındı`;
 }
+const istOlay=(tur,v)=>{ try{ if(typeof window.blOlay==='function') window.blOlay(tur,v); }catch(_){} };
 function raporaGec(recs, meta){
   ST.recs=recs; ST.meta=meta; ST.yorum=null;
+  istOlay('analiz',{ kaynak: meta.mod==='dosya' ? (window.blKaynaklar? window.blKaynaklar(recs,'Dosya') : 'Dosya') : 'OpenAlex', alt: meta.mod, kayit: recs.length });
   korpusKaydet(recs, meta);
   raporCiz(); git(3);
 }
@@ -899,7 +901,11 @@ async function aiKartCiz(yeniden=false){
   if(ST.yorum && !yeniden){ k.innerHTML=`<h3>Yapay zekâ yorumu <small>${esc(LLM_MODEL)}</small></h3>${yorumHTML(ST.yorum)}${aiFoot()}`; $('aiYeni').onclick=()=>aiKartCiz(true); return; }
   k.innerHTML=`<h3>Yapay zekâ yorumu</h3><p class="wait">Bulgular yorumlanıyor…</p>`;
   try{
-    const out=await callLLM([{role:'user',content:YORUM_ISTEM+'\n\n---\n'+llmBaglam(ST.recs, ST.M, ST.meta)}]);
+    const yolu=llmAnahtar()?'Kendi anahtarı':'Ara katman';
+    let out;
+    try{ out=await callLLM([{role:'user',content:YORUM_ISTEM+'\n\n---\n'+llmBaglam(ST.recs, ST.M, ST.meta)}]); }
+    catch(e){ istOlay('yz',{alt:'yorum',kaynak:yolu,kayit:ST.recs.length,basari:false}); throw e; }
+    istOlay('yz',{alt:'yorum',kaynak:yolu,kayit:ST.recs.length,basari:true});
     ST.yorum=out; if(ST.meta){ ST.meta.yorum=out; korpusKaydet(ST.recs, ST.meta); }
     k.innerHTML=`<h3>Yapay zekâ yorumu <small>${esc(LLM_MODEL)}</small></h3>${yorumHTML(out)}${aiFoot()}`;
     $('aiYeni').onclick=()=>aiKartCiz(true);
@@ -946,6 +952,7 @@ $('ayarDlg').addEventListener('close',()=>{
   adim(1,false);
 })();
 </script>
+<script src="istatistik.js" defer></script>
 <script src="imza.js" defer></script>
 </body>
 </html>

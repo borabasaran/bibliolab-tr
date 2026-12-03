@@ -441,6 +441,7 @@ function addRecords(list, statId, srcName){
     seen.add(k); RECS.push(r); added++; META=null;
   }
   refreshCount();
+  if(added) istOlay('analiz',{ kaynak: window.blKaynaklar? window.blKaynaklar(list,srcName) : srcName, alt: statId==='oaStat'?'openalex':statId==='trStat'?'trdizin-json':statId==='oaiStat'?'dergipark-oai':'dosya', kayit: added });
   setStatus(statId, `${srcName}: ${added} kayıt eklendi${dup?`, ${dup} yinelenen atlandı`:''}. Toplam: ${RECS.length}`, 'ok');
   renderAll();
 }
@@ -912,10 +913,17 @@ Diller: ${cm(RECS.map(r=>r.lang).filter(Boolean))}
 ${abs?'Örnek özetler:\n'+abs:''}`.slice(0,14000);
 }
 /* messages: [{role:'user'|'assistant',content:string}] */
-async function callLLMUzman(messages){
+const istOlay=(tur,v)=>{ try{ if(typeof window.blOlay==='function') window.blOlay(tur,v); }catch(_){} };
+async function callLLMUzman(messages, ne){
   const key=norm($('llmKey').value);
-  if(key){ localStorage.setItem('bl_key',key); return callGemini(key,messages); }
-  return callLLM(messages);
+  const yolu=(key||llmAnahtar())?'Kendi anahtarı':'Ara katman';
+  try{
+    let out;
+    if(key){ localStorage.setItem('bl_key',key); out=await callGemini(key,messages); }
+    else out=await callLLM(messages);
+    istOlay('yz',{alt:ne||'diger',kaynak:yolu,kayit:RECS.length,basari:true});
+    return out;
+  }catch(e){ istOlay('yz',{alt:ne||'diger',kaynak:yolu,kayit:RECS.length,basari:false}); throw e; }
 }
 refreshKeyState();
 $('llmTest').addEventListener('click',async ()=>{
@@ -944,7 +952,7 @@ $('themeGo').addEventListener('click', async ()=>{
       const batch=items.slice(s,s+B);
       setStatus('themeStat',`Sınıflandırılıyor… ${done}/${items.length}`);
       const p=`Aşağıdaki akademik yayın kayıtlarını 5-8 kısa Türkçe tema etiketine ata. Tema etiketleri korpus genelinde tutarlı olsun (ör. "Yabancı Dil Öğretimi Yöntemleri", "Ders Kitabı İncelemeleri"). YALNIZCA şu biçimde geçerli JSON döndür, başka hiçbir şey yazma: {"atamalar":[{"i":<kayıt no>,"tema":"<etiket>"}]}\n\nKAYITLAR:\n`+batch.map(x=>`${x.i}: ${x.t}`).join('\n');
-      const out=await callLLMUzman([{role:'user',content:p}]);
+      const out=await callLLMUzman([{role:'user',content:p}],'tema');
       const m=out.match(/\{[\s\S]*\}/); if(!m) throw new Error('Model JSON döndürmedi');
       for(const a of (JSON.parse(m[0]).atamalar||[])) if(RECS[a.i]) RECS[a.i].theme=norm(a.tema);
       done+=batch.length;
@@ -972,7 +980,7 @@ $('chatGo').addEventListener('click', async ()=>{
   if(first) messages[0]={role:'user',content:'Bir bibliyometrik korpus hakkında soruları yanıtlayan bir araştırma asistanısın. Yalnızca aşağıdaki korpus verisine dayan; veride olmayan şeyi bilmediğini söyle. Türkçe yanıtla.\n\n'+buildContext()+'\n\nSORU: '+q};
   $('chatGo').disabled=true; setStatus('chatStat','Model düşünüyor…');
   try{
-    const out=await callLLMUzman(messages);
+    const out=await callLLMUzman(messages,'sohbet');
     pushChat('assistant',out); $('chatStat').hidden=true;
   }catch(e){ setStatus('chatStat','Hata: '+e.message,'err'); CHAT.pop(); }
   $('chatGo').disabled=false;
@@ -1070,7 +1078,7 @@ $('llmGo').addEventListener('click', async ()=>{
   const prompt = task+'\n\n---\n'+buildContext();
   $('llmGo').disabled=true; setStatus('llmStat','Model çağrılıyor…');
   try{
-    const out = await callLLMUzman([{role:'user',content:prompt}]);
+    const out = await callLLMUzman([{role:'user',content:prompt}],'gorev');
     $('llmOut').style.display='block'; $('llmOut').textContent=out;
     setStatus('llmStat','Tamamlandı.','ok');
   }catch(e){ setStatus('llmStat','Hata: '+e.message+' (anahtar, kota veya CORS kontrol edin)','err'); }
@@ -1136,6 +1144,7 @@ window.addEventListener('resize',()=>{ clearTimeout(resizeT); resizeT=setTimeout
   if(isActive('analiz')) drawCanvasViz();
 },200); });
 </script>
+<script src="istatistik.js" defer></script>
 <script src="imza.js" defer></script>
 </body>
 </html>
