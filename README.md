@@ -22,7 +22,6 @@ Uygulama iki moddan oluşur ve aynı korpusu paylaşır.
 
 - `motor.js`: iki modun ortak motoru. Ayrıştırıcılar (Scopus, BibTeX, TR Dizin, OpenAlex, Excel), OpenAlex erişimi (hız sınırı ve hata yönetimi, isteğe bağlı API anahtarı), bibliyometrik göstergeler, IndexedDB kalıcılığı ve LLM katmanı.
 - `index.html`: rehberli mod. `uzman.html`: uzman modu. `imza.js`: sürüm imzası.
-- `istatistik.js`: kullanım istatistiği (aşağıya bakın).
 - `LLM_PROXY_URL` (motor.js): boşsa kullanıcı kendi Gemini anahtarıyla çalışır; doluysa anahtarı olmayan kullanıcılar BiblioLab ara katmanını kullanır.
 
 ## Rehberli raporun göstergeleri
@@ -101,12 +100,11 @@ MIT
 
 ## Kullanım istatistiği
 
-`istatistik.js` iki sayfada da yüklenir ve olayları `bbasaran.net/api/bibliolab` adresine gönderir; sayılar bbasaran.net panelinin **İstatistik > BiblioLab** sekmesinde görünür.
+İki sayfa da bbasaran.net'in ortak ölçüm betiğini yükler (`https://bbasaran.net/olcum.js`, `data-site="bibliolab"`); sayılar bbasaran.net panelinin **İstatistik > Sitelerim** sekmesinde görünür. Betiğin ayrıntıları bbasaran-net deposunun README'sindedir.
 
-- Olay türleri: `ziyaret` (her sayfa için oturumda bir kez), `analiz` (rehberli modda rapor oluşturulduğunda; uzman modunda veri eklendiğinde), `yz` (yapay zekâ isteği, başarılı ya da hatalı).
-- Her olayla gelenler: mod (`rehberli`/`uzman`), veri kaynağı (OpenAlex, TR Dizin, Scopus CSV...), alt tür (konu, dergi, kişi, dosya; yapay zekâda yorum, sohbet, tema, görev), işlenen kayıt sayısı, cihaz türü, ülke kodu (sunucu başlığından), oturum numarası ve ziyaretçi numarası.
-- Ziyaretçi numarası `bl_z` çerezinde tutulan rastgele bir değerdir (1 yıl, her ziyarette yenilenir); aynı tarayıcının tekrar gelişini sayar.
-- Sorgu metni, yayın verisi, IP adresi, e-posta ve API anahtarı gönderilmez. İzlenmeme tercihi (Do Not Track) açık tarayıcılardan hiçbir şey gönderilmez.
-- Sunucu kapalıysa ya da istek engellenirse uygulama etkilenmez.
+- Ziyaretler betik tarafından kendiliğinden sayılır. BiblioLab ayrıca iki olay gönderir: `analiz` (rehberli modda rapor oluşturulduğunda; uzman modunda veri eklendiğinde) ve `yz` (yapay zekâ isteği, başarılı ya da hatalı).
+- Olay alanları: `ad` (konu, dergi, kişi, dosya, openalex, trdizin-json, dergipark-oai, uzman-dosya; yapay zekâda yorum, sohbet, tema, görev), `etiket` (veri kaynağı ya da "Kendi anahtarı"/"Ara katman"), `sayi` (işlenen kayıt), `basari`.
+- Tarayıcıyı tanıyan numara `bb_z` çerezindedir (1 yıl); eski `bl_z` çerezi varsa aynı numara sürdürülür.
+- Sorgu metni, yayın verisi, IP adresi, e-posta ve API anahtarı gönderilmez. Betik yüklenemezse uygulama etkilenmez.
 
 Sürüm her değişiklikte `imza.js` (`SURUM`) ve `motor.js` (`BIBLIOLAB_SURUM`) içinde birlikte artırılır.

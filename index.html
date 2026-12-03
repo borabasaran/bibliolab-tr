@@ -638,10 +638,10 @@ function ilerle(n,toplam){
   $('progI').style.width=y+'%'; $('progBar').setAttribute('aria-valuenow',y);
   $('progTxt').textContent=`${sayi(n)} / ${sayi(toplam)} kayıt alındı`;
 }
-const istOlay=(tur,v)=>{ try{ if(typeof window.blOlay==='function') window.blOlay(tur,v); }catch(_){} };
+const istOlay=(tur,v)=>{ try{ window.bbOlcum(tur,{ad:v.alt,etiket:v.kaynak,sayi:v.kayit,basari:v.basari}); }catch(_){} };
 function raporaGec(recs, meta){
   ST.recs=recs; ST.meta=meta; ST.yorum=null;
-  istOlay('analiz',{ kaynak: meta.mod==='dosya' ? (window.blKaynaklar? window.blKaynaklar(recs,'Dosya') : 'Dosya') : 'OpenAlex', alt: meta.mod, kayit: recs.length });
+  istOlay('analiz',{ kaynak: meta.mod==='dosya' ? (kaynakAdlari(recs,'Dosya')) : 'OpenAlex', alt: meta.mod, kayit: recs.length });
   korpusKaydet(recs, meta);
   raporCiz(); git(3);
 }
@@ -952,7 +952,8 @@ $('ayarDlg').addEventListener('close',()=>{
   adim(1,false);
 })();
 </script>
-<script src="istatistik.js" defer></script>
+<script>window.bbOlcum=window.bbOlcum||function(){(window.bbOlcumKuyruk=window.bbOlcumKuyruk||[]).push(arguments);};</script>
+<script src="https://bbasaran.net/olcum.js" data-site="bibliolab" defer></script>
 <script src="imza.js" defer></script>
 </body>
 </html>

@@ -441,7 +441,7 @@ function addRecords(list, statId, srcName){
     seen.add(k); RECS.push(r); added++; META=null;
   }
   refreshCount();
-  if(added) istOlay('analiz',{ kaynak: window.blKaynaklar? window.blKaynaklar(list,srcName) : srcName, alt: statId==='oaStat'?'openalex':statId==='trStat'?'trdizin-json':statId==='oaiStat'?'dergipark-oai':'dosya', kayit: added });
+  if(added) istOlay('analiz',{ kaynak: kaynakAdlari(list,srcName), alt: statId==='oaStat'?'openalex':statId==='trStat'?'trdizin-json':statId==='oaiStat'?'dergipark-oai':'uzman-dosya', kayit: added });
   setStatus(statId, `${srcName}: ${added} kayıt eklendi${dup?`, ${dup} yinelenen atlandı`:''}. Toplam: ${RECS.length}`, 'ok');
   renderAll();
 }
@@ -913,7 +913,7 @@ Diller: ${cm(RECS.map(r=>r.lang).filter(Boolean))}
 ${abs?'Örnek özetler:\n'+abs:''}`.slice(0,14000);
 }
 /* messages: [{role:'user'|'assistant',content:string}] */
-const istOlay=(tur,v)=>{ try{ if(typeof window.blOlay==='function') window.blOlay(tur,v); }catch(_){} };
+const istOlay=(tur,v)=>{ try{ window.bbOlcum(tur,{ad:v.alt,etiket:v.kaynak,sayi:v.kayit,basari:v.basari}); }catch(_){} };
 async function callLLMUzman(messages, ne){
   const key=norm($('llmKey').value);
   const yolu=(key||llmAnahtar())?'Kendi anahtarı':'Ara katman';
@@ -1144,7 +1144,8 @@ window.addEventListener('resize',()=>{ clearTimeout(resizeT); resizeT=setTimeout
   if(isActive('analiz')) drawCanvasViz();
 },200); });
 </script>
-<script src="istatistik.js" defer></script>
+<script>window.bbOlcum=window.bbOlcum||function(){(window.bbOlcumKuyruk=window.bbOlcumKuyruk||[]).push(arguments);};</script>
+<script src="https://bbasaran.net/olcum.js" data-site="bibliolab" defer></script>
 <script src="imza.js" defer></script>
 </body>
 </html>
